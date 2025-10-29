@@ -1,0 +1,39 @@
+﻿@{
+    ViewBag.Title = "Chatbot";
+}
+
+<h2>Simple FAQ Chatbot 🤖</h2>
+
+<div id="chatContainer" style="border:1px solid #ccc; padding:10px; width:400px; height:400px; overflow:auto;">
+</div>
+
+<br />
+
+<input type="text" id="userInput" placeholder="Type your message..." style="width:300px;" />
+<button id="sendBtn" class="btn btn-primary">Send</button>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+    $(function () {
+        $("#sendBtn").click(function () {
+            var userMessage = $("#userInput").val();
+
+            if (userMessage.trim() === "") return;
+
+            $("#chatContainer").append("<div><b>You:</b> " + userMessage + "</div>");
+            $("#userInput").val("");
+
+            $.ajax({
+                url: '@Url.Action("GetResponse", "Chat")',
+                type: 'POST',
+                data: { userMessage: userMessage },
+                success: function (response) {
+                    $("#chatContainer").append("<div><b>Bot:</b> " + response.reply + "</div>");
+                    $("#chatContainer").scrollTop($("#chatContainer")[0].scrollHeight);
+                }
+            });
+        });
+    });
+    </script>
+}
